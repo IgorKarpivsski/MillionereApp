@@ -11,7 +11,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 /** Ask at most this many times in total. */
 const MAX_SHOWS = 2;
 /** Wait for this many good results first, so new players aren't asked on their first game. */
-const MIN_GOOD = 3;
+const MIN_GOOD = 2;
 
 /**
  * The sloth asks for a Google Play rating after a good game.

@@ -1,4 +1,4 @@
-import type { StoreProduct } from '@fm/shared';
+import type { Reward, StoreProduct } from '@fm/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIAP, type Purchase } from 'expo-iap';
 import { router } from 'expo-router';
@@ -17,6 +17,7 @@ import { BoostShop } from '@/features/boosts/BoostShop';
 import { DealCard } from '@/features/engage/DealCard';
 import { CurrencyHelpButton } from '@/features/teen/CurrencyHelp';
 import { useDeals } from '@/features/engage/hooks';
+import { RewardIcon, rewardLabel } from '@/features/engage/rewards';
 import { formatNumber } from '@/lib/format';
 import { queryKeys } from '@/lib/queryClient';
 import { fmt, strings } from '@/lib/i18n';
@@ -160,6 +161,47 @@ export default function ShopScreen() {
     );
   };
 
+  const Bundle = ({ p }: { p: StoreProduct }) => {
+    const price = priceOf(p.sku);
+    return (
+      <Card kind="sticker" padding={space.md} style={styles.item}>
+        {p.badge ? (
+          <View style={styles.badge}>
+            <AppText variant="caption" color={colors.textOnBright} style={styles.bold}>
+              {p.badge}
+            </AppText>
+          </View>
+        ) : null}
+        <AppText variant="label">{p.title}</AppText>
+        <View style={styles.bundleRow}>
+          {(p.rewards ?? []).map((r, i) => (
+            <View key={i} style={styles.bundleItem}>
+              <RewardIcon r={r as Reward} size={30} />
+              <AppText variant="caption" color={colors.textMuted} align="center">
+                {rewardLabel(r as Reward)}
+              </AppText>
+            </View>
+          ))}
+        </View>
+        <View style={styles.row}>
+          <AppText variant="caption" color={colors.textDim} style={styles.flex}>
+            {t.bundleOnce}
+          </AppText>
+          <StickerButton
+            label={price ?? t.soon}
+            size="sm"
+            tone="money"
+            icon="card"
+            tag={price ? t.moneyTag : undefined}
+            disabled={!price || !!buying}
+            loading={buying === p.sku}
+            onPress={() => setGateFor(p)}
+          />
+        </View>
+      </Card>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.root}>
       <Backdrop />
@@ -246,6 +288,12 @@ export default function ShopScreen() {
               {t.moneySectionBody}
             </AppText>
           </View>
+          {store?.products.some((p) => p.kind === 'bundle') ? (
+            <>
+              <AppText variant="heading">{t.bundlesTitle}</AppText>
+              {store.products.filter((p) => p.kind === 'bundle').map((p) => <Bundle key={p.sku} p={p} />)}
+            </>
+          ) : null}
           <AppText variant="heading">{t.vipTitle}</AppText>
           {sub && (sub.state === 'grace' || sub.state === 'on_hold' || sub.state === 'paused') ? (
             <Card kind="sticker" frame={colors.danger} padding={space.md} style={styles.item}>
@@ -370,6 +418,8 @@ const styles = StyleSheet.create({
   },
   bold: { fontFamily: 'IBMPlexSansHebrew_700Bold' },
   perks: { gap: 2, paddingHorizontal: space.sm },
+  bundleRow: { flexDirection: 'row', justifyContent: 'space-around', gap: space.sm, marginVertical: space.sm },
+  bundleItem: { alignItems: 'center', gap: 4, flex: 1 },
   section: { gap: 2, marginTop: space.sm },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.xs },
   chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },

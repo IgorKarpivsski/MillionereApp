@@ -69,6 +69,7 @@ import { formatNumber, ltr } from '@/lib/format';
 import { goHome } from '@/lib/goHome';
 import { ShareResultButton } from '@/features/teen/ShareResult';
 import { PerfectPrize, PostGameRank } from '@/features/teen/PostGame';
+import { InviteNudge } from '@/features/referral/InviteNudge';
 import { fmt, strings } from '@/lib/i18n';
 
 const t = strings.session;
@@ -358,6 +359,7 @@ function ResultView({
       </Card>
 
       <TomorrowCard />
+      <InviteNudge good={sum.stars >= 2 || (quick && sum.correct >= 7)} />
 
       {sum.perfect ? <PerfectPrize prize={sum.perfect} /> : null}
       {sum.champion_opened ? (

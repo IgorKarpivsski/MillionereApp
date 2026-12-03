@@ -630,10 +630,14 @@ export type FamilyState = z.infer<typeof FamilyStateSchema>;
 /* -------------------------------------------------------------------------- */
 export const StoreProductSchema = z.object({
   sku: z.string(),
-  kind: z.enum(['coins', 'gems', 'no_ads', 'vip']),
+  kind: z.enum(['coins', 'gems', 'no_ads', 'vip', 'bundle']),
   amount: z.number().int(),
   title: z.string(),
   badge: z.string().optional(),
+  /** a bundle's contents (coins, gems, packs) */
+  rewards: z
+    .array(z.object({ kind: z.string(), amount: z.number().int().default(1), pack: z.string().optional() }))
+    .optional(),
 });
 export type StoreProduct = z.infer<typeof StoreProductSchema>;
 export const StoreStateSchema = z.object({

@@ -44,6 +44,8 @@ interface SettingsState {
   currencyHelpSeen: boolean;
   /** Israel day on which the "tomorrow's gift" card was last shown (at most once a day). Device-only. */
   tomorrowDay: string | null;
+  /** When the "invite a friend" card after a good game was last used (ms). Device-only. */
+  inviteNudgeAt: number | null;
   set: (patch: Partial<Omit<SettingsState, 'set' | 'hydrateFromServer'>>) => void;
   hydrateFromServer: (s: Settings) => void;
 }
@@ -71,6 +73,7 @@ export const useSettingsStore = create<SettingsState>()(
       seenModes: [],
       currencyHelpSeen: false,
       tomorrowDay: null,
+      inviteNudgeAt: null,
       set: (patch) => set(patch),
       hydrateFromServer: (s) =>
         set({ sound: s.sound, music: s.music, haptics: s.haptics, reducedMotion: s.reduced_motion, extendedTime: s.extended_time, junior: s.junior }),
@@ -88,7 +91,7 @@ export const useSettingsStore = create<SettingsState>()(
         }
         return p as unknown as SettingsState;
       },
-      partialize: ({ sound, music, haptics, reducedMotion, largeText, extendedTime, junior, reminders, remindersAsked, leagueSeenWeek, reviewAsked, rateNextAt, rateShown, rateGood, ageBand, onboarded, tourDone, seenModes, currencyHelpSeen, tomorrowDay }) => ({
+      partialize: ({ sound, music, haptics, reducedMotion, largeText, extendedTime, junior, reminders, remindersAsked, leagueSeenWeek, reviewAsked, rateNextAt, rateShown, rateGood, ageBand, onboarded, tourDone, seenModes, currencyHelpSeen, tomorrowDay, inviteNudgeAt }) => ({
         sound,
         music,
         haptics,
@@ -109,6 +112,7 @@ export const useSettingsStore = create<SettingsState>()(
         seenModes,
         currencyHelpSeen,
         tomorrowDay,
+        inviteNudgeAt,
       }),
     },
   ),

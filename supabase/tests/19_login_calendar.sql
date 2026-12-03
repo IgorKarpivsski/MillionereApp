@@ -1,5 +1,6 @@
 -- Login calendar: claim once a day, advance on consecutive days, reset after a gap.
 begin;
+update public.app_config set value = jsonb_set(value, '{lucky,chance}', '0') where key = 'login.streak';
 create temp table ids as select test.new_user() as a;
 grant select on ids to authenticated;
 set local role authenticated;
