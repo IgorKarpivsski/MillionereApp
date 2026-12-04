@@ -66,12 +66,12 @@ open_route() {
 # Store screenshots: the screens a parent should see first.
 open_route ""; sleep 12; shot st_home
 open_route worlds; sleep 8; shot st_worlds
-for w in space animals hanukkah tech; do
+for w in space nature hanukkah tech; do
   open_route "world/$w"; sleep 10; shot "st_map_$w"
 done
-open_route "session?world=animals"; sleep 12; shot st_q_animals
-adb shell input tap 300 1700; sleep 3; shot st_q_animals_ans
-open_route "session?world=space"; sleep 12; shot st_q_space
+open_route "session?world=nature&level=1"; sleep 15; shot st_q_nature
+adb shell input tap 300 1700; sleep 3; shot st_q_nature_ans
+open_route "session?world=space&level=1"; sleep 15; shot st_q_space
 adb shell input tap 300 1700; sleep 3; shot st_q_space_ans
 open_route collection; sleep 8; shot st_collection
 adb shell input tap 300 900; sleep 6; shot st_album
