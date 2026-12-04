@@ -1,0 +1,2 @@
+--------- beginning of main
+12-04 04:45:09.595  5991  6020 I ReactNativeJS: Running "main"
