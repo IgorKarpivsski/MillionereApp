@@ -60,7 +60,7 @@ shot 04_clear
 
 open_route() {
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
-  adb shell am start -W -a android.intent.action.VIEW -d "$SCHEME://$1" "$PKG" >/dev/null
+  adb shell am start -W -a android.intent.action.VIEW -d "'$SCHEME://$1'" "$PKG" >/dev/null
 }
 
 # Store screenshots: the screens a parent should see first.
