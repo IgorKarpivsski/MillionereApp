@@ -93,6 +93,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           // R8 for release builds (Play's code-optimization score). Native modules keep their own rules;
           // these keep the reflection-loaded Expo / React Native / in-app purchase classes intact.
           enableMinifyInReleaseBuilds: true,
+          // drop unused resources too (Play "R8 optimization" recommendation, 12/2026)
+          enableShrinkResourcesInReleaseBuilds: true,
           extraProguardRules: [
             '-keep class expo.modules.** { *; }',
             '-keep class com.facebook.react.** { *; }',
