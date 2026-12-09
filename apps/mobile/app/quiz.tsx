@@ -48,7 +48,6 @@ import { goHome } from '@/lib/goHome';
 import { fmt, strings } from '@/lib/i18n';
 import { QuestionImageView } from '@/features/quiz/QuestionImage';
 import { StreakFreezeCard } from '@/features/teen/StreakFreeze';
-import { PostGameRank } from '@/features/teen/PostGame';
 
 const t = strings.quiz;
 
@@ -193,11 +192,10 @@ function ResultView({
     // After a finished game (never on first launch): ask once for reminders,
     // and after a good result, once ever, for a store rating.
     void askForRemindersOnce();
-    const good = daily ? sum.correct >= 7 : sum.correct >= 6;
-    if (!good || useSettingsStore.getState().reviewAsked) return;
+    if (useSettingsStore.getState().reviewAsked) return;
     const id = setTimeout(maybeAskForRating, 1800);
     return () => clearTimeout(id);
-  }, [daily, sum.correct]);
+  }, []);
   const shareResult = () =>
     void Share.share({
       message: daily
@@ -205,9 +203,9 @@ function ResultView({
         : fmt(strings.share.classic, { n: sum.correct, p: formatNumber(sum.prize_points) }),
     });
   return (
-    <ScrollView contentContainerStyle={styles.result}>
+    <ScrollView contentContainerStyle={styles.result} showsVerticalScrollIndicator={false}>
       <Animated.View entering={reduced ? undefined : ZoomIn.springify().damping(12)}>
-        <TrophyLogo size={won ? 120 : 84} color={won ? colors.led : colors.border} />
+        <TrophyLogo size={won ? 96 : 72} color={won ? colors.led : colors.border} />
       </Animated.View>
       <AppText variant="title" align="center">
         {daily ? (won ? t.dailyWin : t.dailyLose) : t.result[sum.status]}
@@ -279,13 +277,7 @@ function ResultView({
         ) : null}
       </Card>
 
-      <StickerButton
-        label={strings.share.cta}
-        icon="share-social"
-        tone="outline"
-        fullWidth
-        onPress={shareResult}
-      />
+      <DoubleCoins runId={s.payload?.run_id} coins={sum.coins} />
       {daily ? (
         <StickerButton
           label={t.toClassic}
@@ -297,9 +289,18 @@ function ResultView({
       ) : (
         <StickerButton label={t.again} icon="refresh" size="lg" fullWidth onPress={onAgain} />
       )}
-      <DoubleCoins runId={s.payload?.run_id} coins={sum.coins} />
-      <PostGameRank runId={s.payload?.run_id} points={sum.prize_points} double={false} />
-      <StickerButton label={t.home} icon="home" tone="ghost" fullWidth onPress={goHome} />
+      <View style={styles.endRow}>
+        <StickerButton label={t.home} icon="home" tone="ghost" style={styles.flex} onPress={goHome} />
+        <Pressable
+          onPress={shareResult}
+          accessibilityRole="button"
+          accessibilityLabel={strings.share.cta}
+          hitSlop={6}
+          style={({ pressed }) => [styles.shareIcon, pressed && { opacity: 0.7 }]}
+        >
+          <Ionicons name="share-social" size={22} color={colors.text} />
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -847,7 +848,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.led,
   },
-  result: { padding: space.xl, gap: space.lg, alignItems: 'center' },
+  result: { flexGrow: 1, justifyContent: 'center', padding: space.lg, gap: space.md, alignItems: 'center' },
+  endRow: { flexDirection: 'row', gap: space.sm, alignSelf: 'stretch', alignItems: 'center' },
+  shareIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)' },
   finalCard: { alignSelf: 'stretch', gap: space.lg },
   finalScore: {
     flexDirection: 'row',

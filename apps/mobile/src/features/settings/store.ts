@@ -46,6 +46,8 @@ interface SettingsState {
   tomorrowDay: string | null;
   /** When the "invite a friend" card after a good game was last used (ms). Device-only. */
   inviteNudgeAt: number | null;
+  /** Israel day on which the monthly calendar popped up by itself (at most once a day). Device-only. */
+  calendarDay: string | null;
   set: (patch: Partial<Omit<SettingsState, 'set' | 'hydrateFromServer'>>) => void;
   hydrateFromServer: (s: Settings) => void;
 }
@@ -74,6 +76,7 @@ export const useSettingsStore = create<SettingsState>()(
       currencyHelpSeen: false,
       tomorrowDay: null,
       inviteNudgeAt: null,
+      calendarDay: null,
       set: (patch) => set(patch),
       hydrateFromServer: (s) =>
         set({ sound: s.sound, music: s.music, haptics: s.haptics, reducedMotion: s.reduced_motion, extendedTime: s.extended_time, junior: s.junior }),
@@ -91,7 +94,7 @@ export const useSettingsStore = create<SettingsState>()(
         }
         return p as unknown as SettingsState;
       },
-      partialize: ({ sound, music, haptics, reducedMotion, largeText, extendedTime, junior, reminders, remindersAsked, leagueSeenWeek, reviewAsked, rateNextAt, rateShown, rateGood, ageBand, onboarded, tourDone, seenModes, currencyHelpSeen, tomorrowDay, inviteNudgeAt }) => ({
+      partialize: ({ sound, music, haptics, reducedMotion, largeText, extendedTime, junior, reminders, remindersAsked, leagueSeenWeek, reviewAsked, rateNextAt, rateShown, rateGood, ageBand, onboarded, tourDone, seenModes, currencyHelpSeen, tomorrowDay, inviteNudgeAt, calendarDay }) => ({
         sound,
         music,
         haptics,
@@ -113,6 +116,7 @@ export const useSettingsStore = create<SettingsState>()(
         currencyHelpSeen,
         tomorrowDay,
         inviteNudgeAt,
+        calendarDay,
       }),
     },
   ),

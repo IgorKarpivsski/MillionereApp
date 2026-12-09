@@ -664,7 +664,7 @@ export type StoreState = z.infer<typeof StoreStateSchema>;
 /* Energy, wheel, deals, season pass — mirrors *_engagement.sql               */
 /* -------------------------------------------------------------------------- */
 export const RewardSchema = z.object({
-  kind: z.enum(['coins', 'gems', 'dust', 'pack', 'tickets', 'cosmetic', 'boost']),
+  kind: z.enum(['coins', 'gems', 'dust', 'pack', 'tickets', 'cosmetic', 'boost', 'vip_days']),
   amount: z.number().int().default(1),
   pack: PackSlugSchema.optional(),
   boost: z.string().optional(),

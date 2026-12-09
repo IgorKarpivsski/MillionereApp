@@ -10,8 +10,8 @@ const PACKAGE = 'com.haaluf.trivia';
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 /** Ask at most this many times in total. */
 const MAX_SHOWS = 2;
-/** Wait for this many good results first, so new players aren't asked on their first game. */
-const MIN_GOOD = 2;
+/** Ask after this many finished games, so new players aren't asked on their first one. */
+const MIN_GAMES = 3;
 
 /**
  * The sloth asks for a Google Play rating after a good game.
@@ -21,13 +21,14 @@ const MIN_GOOD = 2;
  */
 const useRatePrompt = create<{ open: boolean }>(() => ({ open: false }));
 
-/** Call after a good result. Opens the popup if it's due. */
+/** Call after every finished game. Opens the popup if it's due (never in junior mode). */
 export function maybeAskForRating(): void {
   const st = useSettingsStore.getState();
-  if (st.reviewAsked || st.rateShown >= MAX_SHOWS) return;
-  const good = st.rateGood + 1;
-  st.set({ rateGood: good });
-  if (good < MIN_GOOD) return;
+  if (st.reviewAsked || st.rateShown >= MAX_SHOWS || st.junior) return;
+  // (rateGood now counts finished games)
+  const games = st.rateGood + 1;
+  st.set({ rateGood: games });
+  if (games < MIN_GAMES) return;
   if (st.rateNextAt && Date.now() < st.rateNextAt) return;
   st.set({ rateShown: st.rateShown + 1, rateNextAt: Date.now() + WEEK });
   useRatePrompt.setState({ open: true });

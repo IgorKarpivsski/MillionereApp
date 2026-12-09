@@ -12,7 +12,7 @@ import { TourTarget } from '@/features/tour/Tour';
 const ICONS: Record<string, IconName> = {
   index: 'home',
   play: 'play',
-  packs: 'packs',
+  packs: 'shop',
   collection: 'album',
   profile: 'friends',
   leaderboard: 'podium',

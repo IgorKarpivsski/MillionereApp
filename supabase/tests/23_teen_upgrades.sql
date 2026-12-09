@@ -1,6 +1,8 @@
 -- Names, free first week, missions, streak freeze, mistakes, reactions, friends,
 -- flair, rematch invites, weekly event, community questions, starter deal.
 begin;
+-- no holiday world in the way of the weekly event checks below
+update public.app_config set value = value || '{"special": []}'::jsonb where key = 'event';
 do $$
 declare i int; qid text; w text;
 begin

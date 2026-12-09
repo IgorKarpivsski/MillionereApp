@@ -3,7 +3,8 @@ import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { TopBar } from '@/components/TopBar';
 import { appAlert, AppText,
   BottomSheet,
@@ -14,6 +15,8 @@ import { appAlert, AppText,
   Screen,
   Skeleton,
   StickerButton,
+  Sheen,
+  Icon,
   useToast, } from '@/design-system/components';
 import { colors, rarityColors, space, type RarityKey } from '@/design-system/tokens';
 import { GlowingPack, PACK_GLOW, PACK_NAMES } from '@/features/collection/PackArt';
@@ -77,6 +80,26 @@ export default function PacksScreen() {
   return (
     <Screen header={<TopBar />} onRefresh={() => void refetch()} refreshing={isRefetching}>
       <AppText variant="title">{t.title}</AppText>
+      <Pressable
+        onPress={() => router.push('/shop')}
+        accessibilityRole="button"
+        accessibilityLabel={`${t.shopBanner}. ${t.shopBannerBody}`}
+        style={({ pressed }) => [styles.shopBanner, pressed && { transform: [{ scale: 0.97 }] }]}
+      >
+        <LinearGradient colors={['#FFC93C', '#FF7A2F', '#B14CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Sheen />
+        <Icon name="shop" size={54} />
+        <View style={styles.flex}>
+          <AppText variant="heading" color={colors.textOnBright}>
+            {t.shopBanner}
+          </AppText>
+          <AppText variant="caption" color={colors.textOnBright} style={styles.bold}>
+            {t.shopBannerBody}
+          </AppText>
+        </View>
+        <Ionicons name="chevron-back" size={24} color={colors.textOnBright} />
+      </Pressable>
+      <AppText variant="heading">{t.packsTitle}</AppText>
       <AppText color={colors.textMuted}>{t.body}</AppText>
       {data ? (
         <AppText variant="caption" color={colors.led}>
@@ -164,6 +187,16 @@ export default function PacksScreen() {
 }
 
 const styles = StyleSheet.create({
+  shopBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: 22,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#FFF3C4',
+  },
   flex: { flex: 1 },
   packRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   packCard: { borderRadius: 24, borderWidth: 2, padding: space.md, overflow: 'hidden' },

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
@@ -71,7 +72,7 @@ function ShareCard({ big, line, story }: { big: string; line: string; story: boo
 }
 
 /** "Share result": previews a picture card (square or story size) and sends it anywhere. */
-export function ShareResultButton({ big: rawBig, line: rawLine }: { big: string; line: string }) {
+export function ShareResultButton({ big: rawBig, line: rawLine, compact = false }: { big: string; line: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [story, setStory] = useState(false);
@@ -104,7 +105,19 @@ export function ShareResultButton({ big: rawBig, line: rawLine }: { big: string;
   };
   return (
     <>
-      <StickerButton label={t.share} icon="share-social" tone="outline" fullWidth onPress={() => setOpen(true)} />
+      {compact ? (
+        <Pressable
+          onPress={() => setOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t.share}
+          hitSlop={6}
+          style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.7 }]}
+        >
+          <Ionicons name="share-social" size={22} color={colors.text} />
+        </Pressable>
+      ) : (
+        <StickerButton label={t.share} icon="share-social" tone="outline" fullWidth onPress={() => setOpen(true)} />
+      )}
       <BottomSheet visible={open} onClose={() => setOpen(false)} title={t.share}>
         <View style={styles.formats} accessibilityRole="tablist">
           {([false, true] as const).map((s) => (
@@ -134,6 +147,7 @@ export function ShareResultButton({ big: rawBig, line: rawLine }: { big: string;
 }
 
 const styles = StyleSheet.create({
+  iconBtn: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)' },
   capture: { alignSelf: 'center', borderRadius: 24, overflow: 'hidden' },
   card: { width: 300, padding: space.lg, gap: space.sm, alignItems: 'center', overflow: 'hidden', borderRadius: 24 },
   story: { width: 270, height: 480, justifyContent: 'space-between' },

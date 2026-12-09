@@ -8,8 +8,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack, router, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -67,6 +68,8 @@ function Gate() {
     DotGothic16_400Regular,
   });
   const ready = (fontsLoaded || !!fontError) && !booting;
+  const [splash, setSplash] = useState(true);
+  const splashDone = useCallback(() => setSplash(false), []);
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
@@ -139,6 +142,7 @@ function Gate() {
       <TourHost />
       <RemoveAdsUpsell />
       <RatePromptHost />
+      {splash ? <AnimatedSplash onDone={splashDone} /> : null}
     </>
   );
 }

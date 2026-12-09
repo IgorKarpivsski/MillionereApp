@@ -11,6 +11,7 @@ import { rpc } from '@/features/profile/api';
 import { useSettingsStore } from '@/features/settings/store';
 import { fmt, strings } from '@/lib/i18n';
 import { RewardIcon, rewardLabel } from './rewards';
+import { BIG_DAYS, israelDay } from './LoginCalendar';
 
 interface LoginState {
   days: Reward[];
@@ -18,10 +19,6 @@ interface LoginState {
   claimable: boolean;
 }
 
-/** Today's date in Israel (YYYY-MM-DD); close enough for "once a day". */
-function israelDay(): string {
-  return new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
-}
 
 /**
  * "Tomorrow's gift": a reason to come back, shown at the end of a game at most once a day.
@@ -56,7 +53,11 @@ export function TomorrowCard() {
         </AppText>
         <AppText variant="caption" color={colors.textMuted}>
           {fmt(t.cardBody2, { n: next + 1, label: rewardLabel(r) })}
-          {next < 6 ? ` · ${t.tomorrowGold}` : ''}
+          {(() => {
+            const big = BIG_DAYS.find((d) => d > next && d < data.days.length);
+            const br = big != null ? data.days[big] : undefined;
+            return big != null && br ? ` · ${fmt(t.tomorrowBig, { n: big + 1, label: rewardLabel(br) })}` : '';
+          })()}
         </AppText>
       </View>
       <RewardIcon r={r} size={40} />

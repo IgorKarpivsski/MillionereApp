@@ -44,6 +44,7 @@ import { colors, palette, radius, space } from '@/design-system/tokens';
 import { useEnergySheet } from '@/features/engage/EnergySheet';
 import { useEnergy } from '@/features/engage/hooks';
 import { TomorrowCard } from '@/features/engage/TomorrowCard';
+import { israelDay } from '@/features/engage/LoginCalendar';
 import { quizApi } from '@/features/quiz/api';
 import { PhotoCredits, QuestionImageView } from '@/features/quiz/QuestionImage';
 import { AnswerTile, type AnswerState } from '@/features/quiz/ui';
@@ -68,7 +69,7 @@ import { shade } from '@/features/worlds/worldArt';
 import { formatNumber, ltr } from '@/lib/format';
 import { goHome } from '@/lib/goHome';
 import { ShareResultButton } from '@/features/teen/ShareResult';
-import { PerfectPrize, PostGameRank } from '@/features/teen/PostGame';
+import { PerfectPrize } from '@/features/teen/PostGame';
 import { InviteNudge } from '@/features/referral/InviteNudge';
 import { fmt, strings } from '@/lib/i18n';
 
@@ -248,7 +249,7 @@ function ResultView({
       const id = setTimeout(() => void askForRemindersOnce(), 1800);
       return () => clearTimeout(id);
     }
-    if (sum.correct < 7 || st.reviewAsked) return;
+    if (st.reviewAsked) return;
     const id = setTimeout(maybeAskForRating, 2200);
     return () => clearTimeout(id);
   }, [sum.correct]);
@@ -259,44 +260,43 @@ function ResultView({
       : sum.stars > 0
         ? t.passed
         : t.failed;
+  const good = sum.stars >= 2 || (quick && sum.correct >= 7);
+  // one extra card at most, chosen once per game, so the screen fits without scrolling
+  const [extra] = useState(() => pickEndCard({ good, canDouble: !!s.payload?.run_id && sum.coins > 0 }));
   return (
-    <ScrollView contentContainerStyle={styles.result}>
+    <ScrollView contentContainerStyle={styles.result} showsVerticalScrollIndicator={false}>
       <LinearGradient
         colors={[shade(color, -0.2) + 'CC', shade(color, -0.5) + '00']}
         style={styles.resultGlow}
       />
       {sum.stars === 3 || sum.correct === sum.total || sum.leveled_up ? <Confetti /> : null}
       <View style={styles.starsRow}>
-        <BigStar lit={sum.stars >= 1} delay={250} size={64} />
+        <BigStar lit={sum.stars >= 1} delay={250} size={50} />
         <View style={styles.starMid}>
-          <BigStar lit={sum.stars >= 2} delay={550} size={84} />
+          <BigStar lit={sum.stars >= 2} delay={550} size={66} />
         </View>
-        <BigStar lit={sum.stars >= 3} delay={850} size={64} />
+        <BigStar lit={sum.stars >= 3} delay={850} size={50} />
       </View>
-      <AppText variant="title" align="center">
-        {title}
-      </AppText>
-      <AppText color={colors.textMuted} align="center">
-        {quick
-          ? fmt(t.correctOf, { n: sum.correct, total: sum.total })
-          : `${world} · ${levelLabel(sum.level, levels)} · ${fmt(t.correctOf, { n: sum.correct, total: sum.total })}`}
-      </AppText>
+      <View style={styles.titleBlock}>
+        <AppText variant="title" align="center">
+          {title}
+        </AppText>
+        <AppText color={colors.textMuted} align="center" numberOfLines={1}>
+          {quick
+            ? fmt(t.correctOf, { n: sum.correct, total: sum.total })
+            : `${world} · ${levelLabel(sum.level, levels)} · ${fmt(t.correctOf, { n: sum.correct, total: sum.total })}`}
+        </AppText>
+      </View>
 
       <Card kind="sticker" style={styles.finalCard}>
         <View style={styles.earned}>
-          <Animated.View
-            entering={reduced ? undefined : FadeInDown.delay(300)}
-            style={styles.earnedTile}
-          >
+          <Animated.View entering={reduced ? undefined : FadeInDown.delay(300)} style={styles.earnedTile}>
             <Led size="ledM">{ltr(`+${formatNumber(sum.coins)}`)}</Led>
             <AppText variant="caption" color={colors.textDim}>
               {strings.quiz.earnedCoins}
             </AppText>
           </Animated.View>
-          <Animated.View
-            entering={reduced ? undefined : FadeInDown.delay(420)}
-            style={styles.earnedTile}
-          >
+          <Animated.View entering={reduced ? undefined : FadeInDown.delay(420)} style={styles.earnedTile}>
             <Led size="ledM" color={colors.text}>
               {formatNumber(sum.prize_points)}
             </Led>
@@ -304,10 +304,7 @@ function ResultView({
               {t.score}
             </AppText>
           </Animated.View>
-          <Animated.View
-            entering={reduced ? undefined : FadeInDown.delay(540)}
-            style={styles.earnedTile}
-          >
+          <Animated.View entering={reduced ? undefined : FadeInDown.delay(540)} style={styles.earnedTile}>
             <Led size="ledM" color={colors.correct}>
               {ltr(`+${sum.xp}`)}
             </Led>
@@ -317,19 +314,6 @@ function ResultView({
           </Animated.View>
         </View>
         {xpBefore != null && sum.xp > 0 ? <XpGain before={xpBefore} gained={sum.xp} /> : null}
-        {sum.coins_breakdown && sum.coins > 0 ? (
-          <AppText
-            variant="caption"
-            color={colors.textMuted}
-            align="center"
-            style={styles.breakdown}
-          >
-            {coinsBreakdown(sum.coins_breakdown, sum.coins)}
-          </AppText>
-        ) : null}
-        <AppText variant="caption" color={colors.textDim} align="center">
-          {t.scoreNote}
-        </AppText>
         {sum.chest ? (
           <Animated.View entering={reduced ? undefined : ZoomIn.delay(900)}>
             <Pressable
@@ -339,11 +323,7 @@ function ResultView({
             >
               <Ionicons name="gift" size={22} color={colors.textOnBright} />
               <AppText variant="label" color={colors.textOnBright} style={styles.flex}>
-                {sum.first_win
-                  ? t.chestFirst
-                  : sum.chest === 'gold'
-                    ? fmt(t.chestGold, { n: sum.level })
-                    : t.chestSilver}
+                {sum.first_win ? t.chestFirst : sum.chest === 'gold' ? fmt(t.chestGold, { n: sum.level }) : t.chestSilver}
               </AppText>
               <Ionicons name="chevron-back" size={18} color={colors.textOnBright} />
             </Pressable>
@@ -358,9 +338,6 @@ function ResultView({
         ) : null}
       </Card>
 
-      <TomorrowCard />
-      <InviteNudge good={sum.stars >= 2 || (quick && sum.correct >= 7)} />
-
       {sum.perfect ? <PerfectPrize prize={sum.perfect} /> : null}
       {sum.champion_opened ? (
         <Card kind="sticker" padding={space.md}>
@@ -373,61 +350,48 @@ function ResultView({
         </Card>
       ) : null}
       {sum.can_continue ? <ContinueOffer hearts={sum.hearts} onContinue={onContinue} /> : null}
-      {onNext ? (
-        <StickerButton label={t.nextLevel} icon="arrow-back" size="lg" fullWidth onPress={onNext} />
-      ) : null}
-      <StickerButton
-        label={quick ? t.playAgain : sum.stars > 0 ? strings.worlds.replay : t.again}
-        icon="refresh"
-        size={onNext ? 'md' : 'lg'}
-        tone={onNext ? 'ghost' : 'primary'}
-        fullWidth
-        onPress={onAgain}
-      />
-      <DoubleCoins runId={s.payload?.run_id} coins={sum.coins} />
-      <PostGameRank runId={s.payload?.run_id} points={sum.prize_points} double={false} />
-      <ShareResultButton
-        big={quick ? `${sum.correct}/${sum.total}` : '⭐'.repeat(Math.max(1, sum.stars))}
-        line={
-          quick
-            ? fmt(t.share, { n: sum.correct, w: t.quickDone })
-            : fmt(strings.teen.shareSession, { stars: sum.stars, level: sum.level, world })
-        }
-      />
-      <View style={styles.endRow}>
-        {quick ? null : (
-          <StickerButton
-            label={t.toMap}
-            icon="map"
-            tone="ghost"
-            style={styles.flex}
-            onPress={() => router.back()}
-          />
-        )}
+
+      {extra === 'tomorrow' ? <TomorrowCard /> : null}
+      {extra === 'invite' ? <InviteNudge good={good} /> : null}
+      {extra === 'double' ? <DoubleCoins runId={s.payload?.run_id} coins={sum.coins} /> : null}
+
+      <View style={styles.endButtons}>
+        {onNext ? <StickerButton label={t.nextLevel} icon="arrow-back" size="lg" fullWidth onPress={onNext} /> : null}
         <StickerButton
-          label={t.home}
-          icon="home"
-          tone="ghost"
-          style={styles.flex}
-          onPress={goHome}
+          label={quick ? t.playAgain : sum.stars > 0 ? strings.worlds.replay : t.again}
+          icon="refresh"
+          size={onNext ? 'md' : 'lg'}
+          tone={onNext ? 'ghost' : 'primary'}
+          fullWidth
+          onPress={onAgain}
         />
+        <View style={styles.endRow}>
+          {quick ? null : <StickerButton label={t.toMap} icon="map" tone="ghost" style={styles.flex} onPress={() => router.back()} />}
+          <StickerButton label={t.home} icon="home" tone="ghost" style={styles.flex} onPress={goHome} />
+          <ShareResultButton
+            compact
+            big={quick ? `${sum.correct}/${sum.total}` : '⭐'.repeat(Math.max(1, sum.stars))}
+            line={
+              quick
+                ? fmt(t.share, { n: sum.correct, w: t.quickDone })
+                : fmt(strings.teen.shareSession, { stars: sum.stars, level: sum.level, world })
+            }
+          />
+        </View>
       </View>
     </ScrollView>
   );
 }
 
-/** "7 נכונות × 12 = 84 · בונוס כוכבים +120 · ×2 = 408": where the coins came from. */
-function coinsBreakdown(
-  b: { correct: number; per: number; stars: number; mult: number },
-  total: number,
-): string {
-  const parts = [
-    fmt(t.coinsCorrect, { n: b.correct, per: b.per, sum: formatNumber(b.correct * b.per) }),
-  ];
-  if (b.stars > 0) parts.push(fmt(t.coinsStars, { n: formatNumber(b.stars) }));
-  if (b.mult > 1) parts.push(`×${b.mult}`);
-  // with nothing but correct answers the first part already ends in the total
-  return parts.length === 1 ? parts[0]! : `${parts.join(' · ')} = ${formatNumber(total)}`;
+type EndCard = 'tomorrow' | 'invite' | 'double';
+/** Which one extra card the end screen shows this time: whichever are due, taking turns at random. */
+function pickEndCard({ good, canDouble }: { good: boolean; canDouble: boolean }): EndCard | null {
+  const st = useSettingsStore.getState();
+  const options: EndCard[] = [];
+  if (st.tomorrowDay !== israelDay()) options.push('tomorrow');
+  if (good && Date.now() - (st.inviteNudgeAt ?? 0) > 2 * 24 * 3600_000) options.push('invite');
+  if (canDouble) options.push('double');
+  return options.length ? options[Math.floor(Math.random() * options.length)]! : null;
 }
 
 function DoubleCoins({ runId, coins }: { runId?: string; coins: number }) {
@@ -1102,11 +1066,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.correct,
   },
   fiftyTagPaid: { backgroundColor: colors.led },
-  result: { padding: space.xl, gap: space.lg, alignItems: 'center' },
+  result: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.lg, paddingVertical: space.lg, gap: space.md, alignItems: 'center' },
+  titleBlock: { gap: 2, alignSelf: 'stretch' },
+  endButtons: { alignSelf: 'stretch', gap: space.sm },
   resultGlow: { position: 'absolute', top: 0, left: 0, right: 0, height: 360 },
-  starsRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, marginTop: space.lg },
+  starsRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   starMid: { marginBottom: 18 },
-  finalCard: { alignSelf: 'stretch', gap: space.lg },
+  finalCard: { alignSelf: 'stretch', gap: space.sm },
   earned: { flexDirection: 'row', gap: space.sm },
   earnedTile: {
     flex: 1,

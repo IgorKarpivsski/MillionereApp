@@ -36,7 +36,7 @@ const t = strings.bubbles;
 
 type Point = { x: number; y: number };
 
-interface BubbleDef {
+export interface BubbleDef {
   key: string;
   label: string;
   colors: [string, string];
@@ -48,7 +48,7 @@ interface BubbleDef {
   onPress: (at: Point) => Promise<boolean | void> | void;
 }
 
-function Bubble({ b, index }: { b: BubbleDef; index: number }) {
+export function Bubble({ b, index }: { b: BubbleDef; index: number }) {
   const reduced = useReducedMotion();
   const ref = useRef<View>(null);
   const [busy, setBusy] = useState(false);
@@ -152,7 +152,7 @@ export function useRewardBubbles(): BubbleDef[] {
         try {
           const r = await rpc('login_claim', undefined, (x) => x as { day: number; reward: Reward });
           celebrate(at, r.reward ?? today);
-          if (r.day === 6) playSound('level_up');
+          if ([6, 13, 20, 29].includes(r.day)) playSound('level_up');
           toast(fmt(strings.login.got, { label: rewardLabel(r.reward) }), 'success');
           refresh();
           void qc.invalidateQueries({ queryKey: ['login-calendar'] });

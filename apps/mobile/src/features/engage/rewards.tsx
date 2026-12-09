@@ -26,6 +26,8 @@ export function rewardLabel(r: Reward): string {
       return fmt(t.rewards.boost, { name: boostName(r.boost ?? ''), n: r.amount });
     case 'cosmetic':
       return (t.cosmetics as Record<string, string>)[r.item ?? ''] ?? t.premium;
+    case 'vip_days':
+      return fmt(t.rewards.vipDays, { n: r.amount });
   }
 }
 
@@ -49,5 +51,7 @@ export function RewardIcon({ r, size = 28 }: { r: Reward; size?: number }) {
       return <BoostIcon boost={(r.boost ?? 'time') as BoostKind} size={size} />;
     case 'cosmetic':
       return <Ionicons name={r.item?.startsWith('avatar') ? 'happy' : r.item?.startsWith('badge') ? 'ribbon' : 'square-outline'} size={size} color={colors.led} />;
+    case 'vip_days':
+      return <Ionicons name="diamond" size={size * 0.85} color={colors.prize} />;
   }
 }
