@@ -22,7 +22,8 @@ const GAP = space.md;
 export default function CollectionScreen() {
   const { data, isLoading, isError, refetch, isRefetching } = useCollection();
   const { width } = useWindowDimensions();
-  const bookW = Math.floor((width - 2 * space.lg - GAP) / 2);
+  // three books a row, so most of the shelf fits without scrolling
+  const bookW = Math.floor((width - 2 * space.lg - 2 * GAP) / 3);
 
   const albums = useMemo(() => (data ? sortAlbums(data.albums) : []), [data]);
   // Fallback cover for albums without illustrated art: their last sticker.
@@ -51,12 +52,11 @@ export default function CollectionScreen() {
           </Led>
         </View>
       </View>
-      <AppText color={colors.textMuted}>{fmt(t.progress, { n: totalOwned, total: totalItems })}</AppText>
       {data ? (
         <>
           <ProgressBar value={totalOwned / Math.max(1, totalItems)} accessibilityLabel={fmt(t.progress, { n: totalOwned, total: totalItems })} />
-          <AppText variant="caption" color={colors.textDim}>
-            {fmt(t.albumsDone, { n: albumsDone, total: data.albums.length })}
+          <AppText variant="caption" color={colors.textMuted}>
+            {`${fmt(t.progress, { n: totalOwned, total: totalItems })} · ${fmt(t.albumsDone, { n: albumsDone, total: data.albums.length })}`}
           </AppText>
         </>
       ) : null}
@@ -79,10 +79,6 @@ export default function CollectionScreen() {
 
       {data ? (
         <>
-          <AppText variant="heading">{t.shelfTitle}</AppText>
-          <AppText variant="caption" color={colors.textMuted}>
-            {t.shelfHint}
-          </AppText>
           <View style={styles.shelf}>
             {albums.map((a) => (
               <AlbumBook

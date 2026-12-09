@@ -198,9 +198,6 @@ export default function SettingsScreen() {
 
       <Card>
         <ToggleRow k="junior" label={t.junior} hint={t.juniorHint} />
-      </Card>
-
-      <Card>
         <ToggleRow k="sound" label={t.sound} />
         <ToggleRow k="music" label={t.music} />
         <ToggleRow k="haptics" label={t.haptics} />
@@ -221,44 +218,17 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Card>
-        <LinkRow icon="gift" label={strings.redeem.entry} onPress={() => setRedeemOpen(true)} />
+      <View style={styles.chips}>
+        <StickerButton label={strings.redeem.entry} icon="gift" tone="outline" size="sm" onPress={() => setRedeemOpen(true)} />
+        <StickerButton label={t.rateUs} icon="star" tone="outline" size="sm" onPress={openStorePage} />
+        <StickerButton label={t.support} icon="mail" tone="ghost" size="sm" onPress={() => void Linking.openURL(`mailto:${brand.supportEmail}`)} />
+        <StickerButton label={t.terms} icon="document-text" tone="ghost" size="sm" onPress={() => router.push('/legal/terms')} />
+        <StickerButton label={t.privacy} icon="lock-closed" tone="ghost" size="sm" onPress={() => router.push('/legal/privacy')} />
         {admin.data?.admin ? (
-          <LinkRow
-            icon="shield-checkmark"
-            label={strings.admin.entry}
-            onPress={() => router.push('/admin')}
-          />
+          <StickerButton label={strings.admin.entry} icon="shield-checkmark" tone="ghost" size="sm" onPress={() => router.push('/admin')} />
         ) : null}
-      </Card>
-
-      <Card>
-        <AppText variant="label" color={colors.textMuted} accessibilityRole="header">
-          {t.legal}
-        </AppText>
-        <LinkRow label={t.terms} onPress={() => router.push('/legal/terms')} />
-        <LinkRow
-          icon="lock-closed"
-          label={t.privacy}
-          onPress={() => router.push('/legal/privacy')}
-        />
-        <LinkRow
-          icon="mail"
-          label={t.support}
-          onPress={() => void Linking.openURL(`mailto:${brand.supportEmail}`)}
-        />
-        <LinkRow icon="star" label={t.rateUs} onPress={openStorePage} />
-      </Card>
-
-      <StickerButton
-        label={t.deleteAccount}
-        tone="danger"
-        icon="trash"
-        fullWidth
-        disabled={!online}
-        loading={deleting}
-        onPress={confirmDelete}
-      />
+        <StickerButton label={t.deleteAccount} tone="danger" icon="trash" size="sm" disabled={!online} loading={deleting} onPress={confirmDelete} />
+      </View>
       {/* Long-press the version for the owner's admin unlock (the server still checks the secret code). */}
       <Pressable onLongPress={() => setUnlockOpen(true)} delayLongPress={2500} accessible={false}>
         <AppText variant="caption" color={colors.textMuted} align="center">
@@ -302,6 +272,7 @@ function GenderCard() {
 }
 
 const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, justifyContent: 'center' },
   onOff: { minWidth: 36, textAlign: 'center' },
   header: {
     flexDirection: 'row',

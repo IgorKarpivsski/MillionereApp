@@ -259,7 +259,7 @@ export default function ProfileScreen() {
     <Screen>
       <View style={styles.header}>
         <View style={styles.glowSpot}>
-          <Glow size={300} strength={0.5} />
+          <Glow size={220} strength={0.45} />
         </View>
         <Pressable
           onPress={openPhoto}
@@ -267,45 +267,29 @@ export default function ProfileScreen() {
           accessibilityLabel={kid ? t.pickCharacter : t.photoTitle}
           style={({ pressed }) => (pressed ? { transform: [{ scale: 0.96 }] } : null)}
         >
-          <AvatarBadge avatarId={data.profile.avatar_id} photo={data.profile.photo_url} frame={data.profile.frame} level={data.profile.level} size={120} ring={colors.led} />
+          <AvatarBadge avatarId={data.profile.avatar_id} photo={data.profile.photo_url} frame={data.profile.frame} level={data.profile.level} size={92} ring={colors.led} />
           <View style={styles.editDot}>
-            <Ionicons name={kid ? 'happy' : 'camera'} size={16} color={colors.textOnBright} />
+            <Ionicons name={kid ? 'happy' : 'camera'} size={14} color={colors.textOnBright} />
           </View>
         </Pressable>
-        <StickerButton
-          label={kid ? t.pickCharacter : t.photoTitle}
-          size="sm"
-          tone="outline"
-          icon={kid ? 'happy' : 'camera'}
-          onPress={openPhoto}
-        />
-        <View style={styles.nameRow}>
+        <View style={styles.headText}>
           <AppText variant="title" numberOfLines={1}>
             {showName(data.profile.username)}
           </AppText>
-          {data.profile.title ? (
-            <TitleTag title={data.profile.title} size="lg" center />
-          ) : null}
+          {data.profile.title ? <TitleTag title={data.profile.title} /> : null}
+          <View style={styles.levelRow}>
+            <AppText variant="label">{`${strings.common.level} ${lvl.level}`}</AppText>
+            <AppText variant="caption" color={colors.textMuted}>
+              {ltr(`${formatNumber(lvl.intoLevel)} / ${formatNumber(lvl.needed)} XP`)}
+            </AppText>
+          </View>
+          <ProgressBar value={lvl.intoLevel / lvl.needed} color={colors.prize} accessibilityLabel={`התקדמות לשלב ${lvl.level + 1}`} />
           <View style={styles.headerBtns}>
             <StickerButton label={t.editName} size="sm" tone="ghost" icon="pencil" onPress={() => setEditing(true)} />
             <StickerButton label={strings.teen.flairEdit} size="sm" tone="ghost" icon="ribbon" onPress={() => setFlairOpen(true)} />
           </View>
         </View>
       </View>
-
-      <Card>
-        <View style={styles.levelRow}>
-          <AppText variant="heading">{`${strings.common.level} ${lvl.level}`}</AppText>
-          <AppText variant="number" color={colors.textMuted}>
-            {ltr(`${formatNumber(lvl.intoLevel)} / ${formatNumber(lvl.needed)} XP`)}
-          </AppText>
-        </View>
-        <ProgressBar
-          value={lvl.intoLevel / lvl.needed}
-          color={colors.prize}
-          accessibilityLabel={`התקדמות לשלב ${lvl.level + 1}`}
-        />
-      </Card>
 
       {isGuest ? <LinkAccountCard /> : (
         <Card>
@@ -319,22 +303,22 @@ export default function ProfileScreen() {
       <StatsSection gender={data.profile.gender} />
 
       <StreakFreezeCard />
-      <View style={styles.entries}>
-        <StickerButton label={strings.teen.mistakesEntry} icon="refresh" tone="outline" fullWidth onPress={() => router.push('/mistakes')} />
+      <View style={styles.grid}>
+        <StickerButton label={strings.teen.mistakesEntry} icon="refresh" tone="outline" size="sm" style={styles.cell} onPress={() => router.push('/mistakes')} />
+        <StickerButton
+          label={strings.tour.replay}
+          icon="school"
+          tone="ghost"
+          size="sm"
+          style={styles.cell}
+          onPress={() => {
+            useSettingsStore.getState().set({ tourDone: false });
+            router.navigate('/(tabs)');
+          }}
+        />
+        <StickerButton label={t.settings} icon="settings" tone="ghost" size="sm" style={styles.cell} onPress={() => router.push('/settings')} />
+        <StickerButton label={t.signOut} icon="log-out" tone="ghost" size="sm" style={styles.cell} onPress={confirmSignOut} />
       </View>
-
-      <StickerButton
-        label={strings.tour.replay}
-        icon="school"
-        tone="ghost"
-        fullWidth
-        onPress={() => {
-          useSettingsStore.getState().set({ tourDone: false });
-          router.navigate('/(tabs)');
-        }}
-      />
-      <StickerButton label={t.settings} icon="settings" tone="ghost" fullWidth onPress={() => router.push('/settings')} />
-      <StickerButton label={t.signOut} icon="log-out" tone="ghost" fullWidth onPress={confirmSignOut} />
       {__DEV__ ? (
         <StickerButton label="Design system" tone="ghost" size="sm" onPress={() => router.push('/design-system')} />
       ) : null}
@@ -361,13 +345,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   flex: { flex: 1, gap: space.xxs },
-  header: { alignItems: 'center', gap: space.md, paddingTop: space.md },
-  glowSpot: { position: 'absolute', top: -70, alignItems: 'center', justifyContent: 'center', width: 300, height: 300 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.sm },
+  headText: { flex: 1, gap: space.xs },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  cell: { flexBasis: '47%', flexGrow: 1 },
+  glowSpot: { position: 'absolute', top: -60, start: -60, alignItems: 'center', justifyContent: 'center', width: 220, height: 220 },
   nameRow: { alignItems: 'center', gap: space.sm },
-  headerBtns: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', justifyContent: 'center' },
+  headerBtns: { flexDirection: 'row', gap: space.xs, flexWrap: 'wrap' },
   entries: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  levelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.md },
+  levelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   linkButtons: { gap: space.sm, marginTop: space.lg },
   haveAccount: { paddingVertical: space.xs },
   input: {

@@ -44,8 +44,6 @@ export default function LeaderboardScreen() {
         league.data ? <LeagueView s={league.data} /> : <Skeleton height={300} rounded={18} />
       ) : tab === 'friends' ? (
         <>
-          <AppText variant="title">{strings.teen.friendsTab}</AppText>
-          <AppText color={colors.textMuted}>{t.body}</AppText>
           {friends.data ? <RankList rows={friends.data.rows} /> : <Skeleton height={200} rounded={18} />}
           {friends.data && friends.data.rows.length <= 1 ? (
             <>
@@ -70,9 +68,6 @@ export default function LeaderboardScreen() {
 function AllTable({ data, isLoading }: { data: ReturnType<typeof useLeaderboard>['data']; isLoading: boolean }) {
   return (
     <>
-      <AppText variant="title">{t.title}</AppText>
-      <AppText color={colors.textMuted}>{t.body}</AppText>
-
       {data ? (
         <Card kind="sticker" padding={space.md}>
           <View style={styles.meRow}>
