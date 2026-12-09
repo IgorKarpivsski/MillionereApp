@@ -1,4 +1,4 @@
-// Prints the Google Play tracks of an app as JSON (no secrets in the output).
+// Writes the Hebrew store listing (texts + phone screenshots from docs/promo) to Google Play and commits the edit.
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
@@ -50,6 +50,24 @@ const r = await fetch(`${api}/edits/${id}/listings/${he.language}`, {
 });
 out.patch = r.status;
 if (r.status !== 200) out.patchBody = await r.text();
+
+// phone screenshots: replace all with docs/promo/shot_N.png (in order)
+const shots = [];
+for (let i = 1; i <= 8; i++) {
+  try { shots.push(rf(`docs/promo/shot_${i}.png`)); } catch { break; }
+}
+if (process.env.IMAGES !== '0' && shots.length) {
+  const base = `/edits/${id}/listings/${he.language}/phoneScreenshots`;
+  out.deleteall = (await call('DELETE', base)).status;
+  out.uploads = [];
+  for (const img of shots) {
+    const u = await fetch(`https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${pkg}${base}?uploadType=media`, {
+      method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'image/png' }, body: img,
+    });
+    out.uploads.push(u.status);
+    if (u.status !== 200) out.uploadErr = await u.text();
+  }
+}
 const c = await call('POST', `/edits/${id}:commit`);
 out.commit = c.status;
 if (c.status !== 200) out.commitBody = c.body;
