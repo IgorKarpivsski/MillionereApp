@@ -19,10 +19,11 @@ sleep 50
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 shot 00_age
 swipe 540 1500 540 1180; sleep 3
-tap 540 2200; sleep 4
-tap 540 2200; sleep 4
-tap 540 1250; sleep 2
-tap 540 2200; sleep 10; shot 04_first_game
+tap 540 2200; sleep 4; shot 01_after_age
+tap 540 2200; sleep 4; shot 02_nick
+# the first suggested name (below the input), then "let's start"
+tap 540 1550; sleep 2; shot 03_nick_picked
+tap 540 2220; sleep 10; shot 04_first_game
 for q in 1 2 3 4 5 6 7 8 9 10; do
   tap 540 1700; sleep 4
   tap 540 2160; sleep 4
