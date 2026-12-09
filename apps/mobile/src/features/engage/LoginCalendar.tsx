@@ -138,7 +138,7 @@ export function MonthCalendarModal({ visible, onClose }: { visible: boolean; onC
             </View>
             {data.claimable ? (
               <StickerButton
-                label={`${t.claim} · ${rewardLabel(data.days[data.day]!)}`}
+                label={fmt(t.claimShort, { label: rewardLabel(data.days[data.day]!) })}
                 icon="gift"
                 tone="prize"
                 size="lg"

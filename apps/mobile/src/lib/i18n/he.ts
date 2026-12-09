@@ -521,6 +521,7 @@ export const he = {
     today: 'היום',
     taken: 'נלקח',
     claim: 'קח את המתנה',
+    claimShort: 'אספו {label}',
     got: 'קיבלת {label}!',
     hint: 'פספסתם יום? לא נורא, ממשיכים מאיפה שעצרתם.',
     takenToday: 'נאסף היום. נתראה מחר!',
