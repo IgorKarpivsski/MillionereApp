@@ -22,8 +22,7 @@ const GAP = space.md;
 export default function CollectionScreen() {
   const { data, isLoading, isError, refetch, isRefetching } = useCollection();
   const { width } = useWindowDimensions();
-  // three books a row, so most of the shelf fits without scrolling
-  const bookW = Math.floor((width - 2 * space.lg - 2 * GAP) / 3);
+  const bookW = Math.floor((width - 2 * space.lg - GAP) / 2);
 
   const albums = useMemo(() => (data ? sortAlbums(data.albums) : []), [data]);
   // Fallback cover for albums without illustrated art: their last sticker.

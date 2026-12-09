@@ -25,7 +25,7 @@ tap 540 2200; sleep 4; shot 02_nick
 tap 540 1550; sleep 2; shot 03_nick_picked
 tap 540 2220; sleep 10; shot 04_first_game
 for q in 1 2 3 4 5 6 7 8 9 10; do
-  tap 540 1700; sleep 4
+  tap 800 1830; sleep 4
   tap 540 2160; sleep 4
 done
 sleep 4; shot 10_result
@@ -37,7 +37,7 @@ back; sleep 2; shot 27_home
 sleep 2; shot 28_home_anim
 # second game: rating prompt waits for the third
 go "session?world=mix"; sleep 4
-for q in 1 2 3 4 5 6 7 8 9 10; do tap 540 1700; sleep 4; tap 540 2160; sleep 4; done
+for q in 1 2 3 4 5 6 7 8 9 10; do tap 800 1830; sleep 4; tap 540 2160; sleep 4; done
 sleep 4; shot 30_result2
 back; sleep 4
 go packs; shot 40_shop_tab
