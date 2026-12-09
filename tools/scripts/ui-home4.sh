@@ -32,9 +32,10 @@ sleep 4; shot 10_result
 back; sleep 6; shot 20_home_tour
 for i in 1 2 3 4 5 6; do tap 540 2200; sleep 3; done
 sleep 3; shot 25_after_tour
-sleep 3; shot 26_calendar_popup
-back; sleep 2; shot 27_home
-sleep 2; shot 28_home_anim
+sleep 3; shot 26_gender_prompt
+back; sleep 4; shot 27_calendar_popup
+back; sleep 2; shot 28_home
+sleep 2; shot 29_home_anim
 # second game: rating prompt waits for the third
 go "session?world=mix"; sleep 4
 for q in 1 2 3 4 5 6 7 8 9 10; do tap 800 1830; sleep 4; tap 540 2160; sleep 4; done

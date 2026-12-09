@@ -14,6 +14,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { rpc } from '@/features/profile/api';
 import { useSettingsStore } from '@/features/settings/store';
 import { useTourStore } from '@/features/tour/Tour';
+import { useGenderPromptPending } from '@/features/profile/gender';
 import { fmt, strings } from '@/lib/i18n';
 import { useRefreshEconomy } from './hooks';
 import { RewardIcon, rewardLabel } from './rewards';
@@ -182,6 +183,9 @@ export function CalendarAutoPopup({ open, onOpen }: { open: boolean; onOpen: () 
   const tourDone = useSettingsStore((s) => s.tourDone);
   const seen = useSettingsStore((s) => s.calendarDay);
   const touring = useTourStore((s) => s.session !== null);
+  // after a game the "boy or girl?" sheet may be up: never open on top of it
+  const seenModes = useSettingsStore((s) => s.seenModes.length);
+  const genderPending = useGenderPromptPending() && seenModes > 0;
   const [focused, setFocused] = useState(true);
   useFocusEffect(
     useCallback(() => {
@@ -190,7 +194,7 @@ export function CalendarAutoPopup({ open, onOpen }: { open: boolean; onOpen: () 
     }, []),
   );
   const today = israelDay();
-  const due = !!data?.claimable && onboarded && tourDone && !touring && focused && !open && seen !== today;
+  const due = !!data?.claimable && onboarded && tourDone && !touring && !genderPending && focused && !open && seen !== today;
   useEffect(() => {
     if (!due) return;
     const id = setTimeout(() => {

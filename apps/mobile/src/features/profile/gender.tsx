@@ -65,6 +65,13 @@ export const useGenderPromptStore = create<{ dismissed: boolean; dismiss: () => 
  * Players who joined before the "about you" step never told us whether they're
  * a boy or a girl, so the sloth spoke to everyone in the masculine. Ask once.
  */
+/** The "boy or girl?" sheet is waiting to be answered (other popups hold back until it's done). */
+export function useGenderPromptPending(): boolean {
+  const { data } = useMyState();
+  const dismissed = useGenderPromptStore((s) => s.dismissed);
+  return !!data && data.profile.gender == null && !dismissed;
+}
+
 export function GenderPrompt({ enabled }: { enabled: boolean }) {
   const { data } = useMyState();
   const dismissed = useGenderPromptStore((s) => s.dismissed);
