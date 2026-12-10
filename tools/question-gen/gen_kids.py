@@ -75,8 +75,10 @@ def photo_rows(seen, errors):
                 continue
             # "~" = moved here from another world (named in the file's "# legacy: <world>" line);
             # the question keeps its old id (hash) so player history stays valid
-            legacy = legacy_world(f) if line.startswith("~") else None
-            line = line.lstrip("~")
+            # "~world~" names the source world for that one line (a file can take lines from several worlds)
+            m = re.match(r"~([a-z]+)~", line)
+            legacy = m.group(1) if m else (legacy_world(f) if line.startswith("~") else None)
+            line = line[m.end():] if m else line.lstrip("~")
             hard = line.startswith("*")
             parts = [p.strip() for p in line.lstrip("*").split("|")]
             if len(parts) != 7 or any(not p for p in parts[:5]) or not parts[6]:
@@ -121,8 +123,10 @@ def main():
                 continue
             # "~" = moved here from another world (named in the file's "# legacy: <world>" line);
             # the question keeps its old id (hash) so player history stays valid
-            legacy = legacy_world(f) if line.startswith("~") else None
-            line = line.lstrip("~")
+            # "~world~" names the source world for that one line (a file can take lines from several worlds)
+            m = re.match(r"~([a-z]+)~", line)
+            legacy = m.group(1) if m else (legacy_world(f) if line.startswith("~") else None)
+            line = line[m.end():] if m else line.lstrip("~")
             hard = line.startswith("*")
             parts = [p.strip() for p in line.lstrip("*").split("|")]
             if len(parts) < 5 or any(not p for p in parts[:5]):
