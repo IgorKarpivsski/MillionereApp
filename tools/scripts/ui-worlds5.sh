@@ -23,8 +23,8 @@ tap 540 2200; sleep 4; shot 02_nick
 # the first suggested name (below the input), then "let's start"
 tap 540 1550; sleep 2; shot 03_nick_picked
 tap 540 2220; sleep 10; shot 04_first_game
-for q in 1 2 3 4 5 6 7 8 9 10; do
-back; sleep 3; tap 540 2200; sleep 2
+for q in 1 2 3 4 5 6 7 8 9 10; do tap 800 1830; sleep 4; tap 540 2160; sleep 4; done; sleep 4
+back; sleep 6
 for i in 1 2 3 4 5 6; do tap 540 2200; sleep 3; done
 back; sleep 2
 for w in body hebrew inventions transport english; do
