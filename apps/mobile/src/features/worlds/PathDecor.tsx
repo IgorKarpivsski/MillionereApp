@@ -28,6 +28,11 @@ const DECOR: Record<string, string[]> = {
   hanukkah: ['✨', '🕯️', '⭐', '✨'],
   tech: ['✨', '💡', '🫧', '⚡'],
   gaming: ['⭐', '🪙', '✨', '💎'],
+  body: ['❤️', '✨', '🫧', '💪'],
+  hebrew: ['✏️', '✨', '💬', '📖'],
+  inventions: ['💡', '⚙️', '✨', '🚀'],
+  transport: ['🚗', '✈️', '✨', '🚂'],
+  english: ['🔤', '✨', '💬', '⭐'],
 };
 const COUNT = 9;
 

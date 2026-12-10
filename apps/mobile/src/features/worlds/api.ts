@@ -45,6 +45,11 @@ export const DEFAULT_WORLDS: WorldConfig[] = [
   { slug: 'hanukkah', name: 'חנוכה', icon: 'menorah', color: '#2F6FE0', levels: 6 },
   { slug: 'tech', name: 'טכנולוגיה', icon: 'chip', color: '#1FA8D8', levels: 8 },
   { slug: 'gaming', name: 'גיימינג', icon: 'gamepad', color: '#9B4DF0', levels: 8 },
+  { slug: 'body', name: 'גוף האדם', icon: 'heart', color: '#F2546B', levels: 10 },
+  { slug: 'hebrew', name: 'עברית ושפה', icon: 'aleph', color: '#18B5A8', levels: 12 },
+  { slug: 'inventions', name: 'המצאות', icon: 'bulb', color: '#F2A81D', levels: 6 },
+  { slug: 'transport', name: 'תחבורה', icon: 'car', color: '#2D9CDB', levels: 8 },
+  { slug: 'english', name: 'אנגלית', icon: 'abc', color: '#3A5BE0', levels: 8 },
 ];
 
 export const MIX_WORLD: WorldConfig = { slug: 'mix', name: 'משחק מהיר', icon: 'bolt', color: '#FFB000', levels: 0 };

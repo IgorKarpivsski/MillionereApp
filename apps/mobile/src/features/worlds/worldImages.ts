@@ -20,6 +20,11 @@ export const WORLD_IMAGES: Record<string, ImageSourcePropType> = {
   menorah: require('../../../assets/worlds/hanukkah.webp'),
   chip: require('../../../assets/worlds/tech.webp'),
   gamepad: require('../../../assets/worlds/gaming.webp'),
+  heart: require('../../../assets/worlds/body.webp'),
+  aleph: require('../../../assets/worlds/hebrew.webp'),
+  bulb: require('../../../assets/worlds/inventions.webp'),
+  car: require('../../../assets/worlds/transport.webp'),
+  abc: require('../../../assets/worlds/english.webp'),
 };
 
 /**

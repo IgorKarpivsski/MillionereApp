@@ -112,4 +112,34 @@ export const PATH_SECTIONS: Record<string, ImageSourcePropType[]> = {
     require('../../../assets/paths/gaming_4.webp'),
     require('../../../assets/paths/gaming_5.webp'),
   ],
+  body: [
+    require('../../../assets/paths/body_1.webp'),
+    require('../../../assets/paths/body_2.webp'),
+    require('../../../assets/paths/body_3.webp'),
+    require('../../../assets/paths/body_4.webp'),
+  ],
+  hebrew: [
+    require('../../../assets/paths/hebrew_1.webp'),
+    require('../../../assets/paths/hebrew_2.webp'),
+    require('../../../assets/paths/hebrew_3.webp'),
+    require('../../../assets/paths/hebrew_4.webp'),
+  ],
+  inventions: [
+    require('../../../assets/paths/inventions_1.webp'),
+    require('../../../assets/paths/inventions_2.webp'),
+    require('../../../assets/paths/inventions_3.webp'),
+    require('../../../assets/paths/inventions_4.webp'),
+  ],
+  transport: [
+    require('../../../assets/paths/transport_1.webp'),
+    require('../../../assets/paths/transport_2.webp'),
+    require('../../../assets/paths/transport_3.webp'),
+    require('../../../assets/paths/transport_4.webp'),
+  ],
+  english: [
+    require('../../../assets/paths/english_1.webp'),
+    require('../../../assets/paths/english_2.webp'),
+    require('../../../assets/paths/english_3.webp'),
+    require('../../../assets/paths/english_4.webp'),
+  ],
 };
