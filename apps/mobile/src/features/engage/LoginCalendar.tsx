@@ -4,7 +4,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { AppText, StickerButton, useToast } from '@/design-system/components';
 import { haptic } from '@/design-system/feedback/haptics';
 import { useReducedMotion } from '@/design-system/feedback/reducedMotion';
@@ -56,21 +63,38 @@ function Pulse({ off }: { off: boolean }) {
   const v = useSharedValue(0);
   useEffect(() => {
     if (off) return;
-    v.value = withRepeat(withTiming(1, { duration: 800, easing: Easing.inOut(Easing.quad) }), -1, true);
+    v.value = withRepeat(
+      withTiming(1, { duration: 800, easing: Easing.inOut(Easing.quad) }),
+      -1,
+      true,
+    );
   }, [off, v]);
   const style = useAnimatedStyle(() => ({ opacity: 0.25 + 0.55 * v.value }));
-  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pulse, style]} />;
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pulse, style]} />
+  );
 }
 
 /** The 30-day gift calendar. Missing a day never resets it: the next gift simply waits. */
-export function MonthCalendarModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function MonthCalendarModal({
+  visible,
+  onClose,
+}: {
+  visible: boolean;
+  onClose: () => void;
+}) {
   const qc = useQueryClient();
   const toast = useToast();
   const refresh = useRefreshEconomy();
   const reduced = useReducedMotion();
   const { data } = useLoginCalendar();
   const [busy, setBusy] = useState(false);
-  const { data: streak } = useQuery({ queryKey: ['streak'], queryFn: () => rpc('streak_state', undefined, (x) => x as { streak: number }), enabled: visible, staleTime: 60_000 });
+  const { data: streak } = useQuery({
+    queryKey: ['streak'],
+    queryFn: () => rpc('streak_state', undefined, (x) => x as { streak: number }),
+    enabled: visible,
+    staleTime: 60_000,
+  });
 
   const claim = async () => {
     setBusy(true);
@@ -80,7 +104,8 @@ export function MonthCalendarModal({ visible, onClose }: { visible: boolean; onC
       const big = BIG_DAYS.includes(r.day) || !!r.milestone?.length;
       playSound(big ? 'level_up' : 'coins');
       toast(fmt(t.got, { label: rewardLabel(r.reward) }), 'success');
-      if (r.milestone?.length) toast(fmt(strings.streak.milestoneGot, { n: r.streak ?? 0 }), 'success');
+      if (r.milestone?.length)
+        toast(fmt(strings.streak.milestoneGot, { n: r.streak ?? 0 }), 'success');
       if (r.lucky) toast(fmt(strings.streak.lucky, { label: rewardLabel(r.lucky) }), 'success');
       refresh();
       void qc.invalidateQueries({ queryKey: ['login-calendar'] });
@@ -94,13 +119,49 @@ export function MonthCalendarModal({ visible, onClose }: { visible: boolean; onC
     }
   };
 
+  // One smooth fade-and-settle, started only once the window has its final size: a springy zoom
+  // (or a first frame laid out before the status bar is accounted for) read as a jump.
+  const shown = useSharedValue(0);
+  const open = visible && !!data;
+  useEffect(() => {
+    if (!open) shown.value = 0;
+  }, [open, shown]);
+  const onLayout = () => {
+    if (shown.value > 0) return;
+    shown.value = reduced
+      ? 1
+      : withDelay(40, withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) }));
+  };
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: shown.value }));
+  const cardStyle = useAnimatedStyle(() => ({
+    opacity: shown.value,
+    transform: [{ translateY: 16 * (1 - shown.value) }, { scale: 0.97 + 0.03 * shown.value }],
+  }));
+
   return (
-    <Modal visible={visible && !!data} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.scrim}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t.close} />
+    <Modal
+      visible={open}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      <Animated.View style={[styles.scrim, scrimStyle]} onLayout={onLayout}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t.close}
+        />
         {data ? (
-          <Animated.View entering={reduced ? undefined : ZoomIn.springify().damping(14)} style={styles.card} accessibilityViewIsModal>
-            <LinearGradient colors={['#2A1870', '#160C40']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+          <Animated.View style={[styles.card, cardStyle]} accessibilityViewIsModal>
+            <LinearGradient
+              colors={['#2A1870', '#160C40']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
             <View style={styles.head}>
               <View style={styles.flex}>
                 <AppText variant="title">{`🎁 ${t.title}`}</AppText>
@@ -108,7 +169,13 @@ export function MonthCalendarModal({ visible, onClose }: { visible: boolean; onC
                   {t.body}
                 </AppText>
               </View>
-              <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t.close} style={styles.x}>
+              <Pressable
+                onPress={onClose}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t.close}
+                style={styles.x}
+              >
                 <AppText variant="label">✕</AppText>
               </Pressable>
             </View>
@@ -120,12 +187,19 @@ export function MonthCalendarModal({ visible, onClose }: { visible: boolean; onC
                 return (
                   <View
                     key={i}
-                    style={[styles.day, big && styles.dayBig, done && styles.dayDone, today && styles.dayToday]}
+                    style={[
+                      styles.day,
+                      big && styles.dayBig,
+                      done && styles.dayDone,
+                      today && styles.dayToday,
+                    ]}
                     accessible
                     accessibilityLabel={`${fmt(t.day, { n: i + 1 })}: ${rewardLabel(r)}${done ? `, ${t.taken}` : today ? `, ${t.today}` : big ? `, ${t.bigDay}` : ''}`}
                   >
                     {today ? <Pulse off={reduced} /> : null}
-                    <AppText style={[styles.num, today && styles.numToday]}>{String(i + 1)}</AppText>
+                    <AppText style={[styles.num, today && styles.numToday]}>
+                      {String(i + 1)}
+                    </AppText>
                     <RewardIcon r={r} size={big ? 30 : 24} />
                     {done ? (
                       <View style={styles.check}>
@@ -162,13 +236,18 @@ export function MonthCalendarModal({ visible, onClose }: { visible: boolean; onC
               <AppText variant="caption" style={styles.bold}>
                 {`🔥 ${fmt(t.streakLine, { n: streak?.streak ?? 0 })}`}
               </AppText>
-              <AppText variant="caption" color={colors.textDim} style={styles.flex} numberOfLines={1}>
+              <AppText
+                variant="caption"
+                color={colors.textDim}
+                style={styles.flex}
+                numberOfLines={1}
+              >
                 {t.hint}
               </AppText>
             </Pressable>
           </Animated.View>
         ) : null}
-      </View>
+      </Animated.View>
     </Modal>
   );
 }
@@ -194,7 +273,15 @@ export function CalendarAutoPopup({ open, onOpen }: { open: boolean; onOpen: () 
     }, []),
   );
   const today = israelDay();
-  const due = !!data?.claimable && onboarded && tourDone && !touring && !genderPending && focused && !open && seen !== today;
+  const due =
+    !!data?.claimable &&
+    onboarded &&
+    tourDone &&
+    !touring &&
+    !genderPending &&
+    focused &&
+    !open &&
+    seen !== today;
   useEffect(() => {
     if (!due) return;
     const id = setTimeout(() => {
@@ -209,7 +296,13 @@ export function CalendarAutoPopup({ open, onOpen }: { open: boolean; onOpen: () 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontFamily: 'IBMPlexSansHebrew_700Bold' },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', alignItems: 'center', justifyContent: 'center', padding: space.md },
+  scrim: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.72)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: space.md,
+  },
   card: {
     width: '100%',
     maxWidth: 420,
@@ -221,7 +314,14 @@ const styles = StyleSheet.create({
     borderColor: colors.led,
   },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  x: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
+  x: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
   day: {
     width: '18.2%',
@@ -239,9 +339,32 @@ const styles = StyleSheet.create({
   dayDone: { opacity: 0.4 },
   dayToday: { backgroundColor: colors.led, borderColor: palette.chalk, borderWidth: 2.5 },
   pulse: { backgroundColor: '#FFF3C4', borderRadius: 12 },
-  num: { position: 'absolute', top: 2, start: 5, fontSize: 10, lineHeight: 12, fontFamily: 'IBMPlexSansHebrew_700Bold', color: colors.textMuted },
+  num: {
+    position: 'absolute',
+    top: 2,
+    start: 5,
+    fontSize: 10,
+    lineHeight: 12,
+    fontFamily: 'IBMPlexSansHebrew_700Bold',
+    color: colors.textMuted,
+  },
   numToday: { color: colors.textOnBright },
-  check: { position: 'absolute', bottom: 2, end: 3, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
-  checkText: { fontSize: 10, lineHeight: 12, color: '#fff', fontFamily: 'IBMPlexSansHebrew_700Bold' },
+  check: {
+    position: 'absolute',
+    bottom: 2,
+    end: 3,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: colors.success,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkText: {
+    fontSize: 10,
+    lineHeight: 12,
+    color: '#fff',
+    fontFamily: 'IBMPlexSansHebrew_700Bold',
+  },
   streak: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 4 },
 });

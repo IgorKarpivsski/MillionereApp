@@ -682,6 +682,7 @@ export const he = {
     dailyTitle: 'האתגר היומי',
     dailyCta: 'לאתגר היומי',
     playCta: 'שחקו עכשיו',
+    playSub: 'כל העולמות בערבוב',
     heroTitle: 'מוכן לנצח את האלוף?',
     heroBody: '12 שאלות, סולם פרסים ועזרות. כל תשובה נכונה מקרבת אותך לגביע.',
     streakDays: '{n} ימים ברצף',

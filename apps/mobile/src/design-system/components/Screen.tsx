@@ -11,6 +11,7 @@ export function Screen({
   onRefresh,
   refreshing = false,
   accent,
+  backdrop,
 }: {
   children: ReactNode;
   header?: ReactNode;
@@ -19,6 +20,8 @@ export function Screen({
   refreshing?: boolean;
   /** Optional color wash at the top of the backdrop (e.g. a world's color). */
   accent?: string;
+  /** A full-screen background of its own, in place of the default backdrop (behind the header too). */
+  backdrop?: ReactNode;
 }) {
   // the tab bar floats over the bottom of the screen (its height + the system bar), so the
   // last card always ends well above it
@@ -26,7 +29,7 @@ export function Screen({
   const bottom = { paddingBottom: TAB_BAR + Math.max(insets.bottom, space.sm) + space.xl };
   return (
     <View style={styles.root}>
-      <Backdrop accent={accent} />
+      {backdrop ?? <Backdrop accent={accent} />}
       <SafeAreaView edges={['top']} style={styles.safe}>
         {header}
         {scroll ? (
@@ -35,7 +38,11 @@ export function Screen({
             showsVerticalScrollIndicator={false}
             refreshControl={
               onRefresh ? (
-                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.prize} />
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  tintColor={colors.prize}
+                />
               ) : undefined
             }
           >

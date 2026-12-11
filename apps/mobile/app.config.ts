@@ -27,9 +27,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   backgroundColor: '#1E1250',
   newArchEnabled: true,
   splash: {
-    image: './assets/images/splash-icon.png',
+    image: './assets/images/splash-blank.png',
     resizeMode: 'contain',
-    backgroundColor: '#1E1250',
+    backgroundColor: '#1F1160',
   },
   ios: {
     bundleIdentifier: IS_PROD ? 'com.haaluf.trivia' : 'com.haaluf.trivia.dev',
@@ -74,7 +74,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-audio',
     'expo-web-browser',
     ['expo-localization', { supportedLocales: { ios: ['he'], android: ['he'] } }],
-    ['expo-splash-screen', { image: './assets/images/splash-icon.png', imageWidth: 180, backgroundColor: '#1E1250' }],
+    ['expo-splash-screen', { image: './assets/images/splash-blank.png', imageWidth: 180, backgroundColor: '#1F1160' }],
     '@sentry/react-native',
     ['react-native-google-mobile-ads', { androidAppId: ADMOB_ANDROID_APP_ID, iosAppId: ADMOB_IOS_APP_ID }],
     'expo-iap',

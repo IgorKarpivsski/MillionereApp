@@ -1,25 +1,28 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { TopBar } from '@/components/TopBar';
-import { AppText, BottomSheet, Icon, Screen, Sloth, StickerButton } from '@/design-system/components';
+import { AppText, BottomSheet, Icon, Screen, Sloth } from '@/design-system/components';
 import { useReducedMotion } from '@/design-system/feedback/reducedMotion';
-import { colors, space } from '@/design-system/tokens';
-import { STAGE_IMAGE } from '@/features/collection/PackArt';
+import { space } from '@/design-system/tokens';
 import { usePlaySession } from '@/features/engage/EnergySheet';
-import { CalendarAutoPopup, MonthCalendarModal, useLoginCalendar } from '@/features/engage/LoginCalendar';
-import { Bubble, type BubbleDef, useRewardBubbles } from '@/features/home/RewardBubbles';
+import {
+  CalendarAutoPopup,
+  MonthCalendarModal,
+  useLoginCalendar,
+} from '@/features/engage/LoginCalendar';
+import { type BubbleDef, useRewardBubbles } from '@/features/home/RewardBubbles';
+import {
+  BoltIcon,
+  HomeBackdrop,
+  HouseIcon,
+  ModeButton,
+  PlayButton,
+  Raised,
+  Tile,
+} from '@/features/home/HomeKit';
+import { INK } from '@/components/TabBar';
 import { useMyState } from '@/features/profile/hooks';
 import { useUnreadTotal } from '@/features/social/hooks';
 import { useMissions, useEvent } from '@/features/teen/api';
@@ -33,80 +36,8 @@ import { showName } from '@/lib/names';
 
 const t = strings.modes;
 const h = strings.home;
-/** One rail bubble with its label, and the gap under it. */
-const SLOT = 86;
-
-/** The one button that matters on the home screen breathes gently, and a shine sweeps over it. */
-function Breathe({ off, children }: { off: boolean; children: ReactNode }) {
-  const v = useSharedValue(0);
-  const shine = useSharedValue(-1);
-  useEffect(() => {
-    if (off) return;
-    v.value = withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }), -1, true);
-    shine.value = withRepeat(withSequence(withTiming(-1, { duration: 0 }), withDelay(1800, withTiming(1.4, { duration: 900, easing: Easing.out(Easing.quad) }))), -1);
-    return () => {
-      cancelAnimation(v);
-      cancelAnimation(shine);
-    };
-  }, [off, v, shine]);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: 1 + v.value * 0.035 }] }));
-  const sweep = useAnimatedStyle(() => ({ transform: [{ translateX: shine.value * 260 }, { rotate: '20deg' }] }));
-  return (
-    <Animated.View style={[styles.stretch, style]}>
-      {children}
-      {off ? null : (
-        <View pointerEvents="none" style={styles.shineClip}>
-          <Animated.View style={[styles.shineBar, sweep]} />
-        </View>
-      )}
-    </Animated.View>
-  );
-}
-
-/** Spotlight beams sway over the stage, and a few sparkles twinkle. */
-function StageLights({ off }: { off: boolean }) {
-  const a = useSharedValue(0);
-  useEffect(() => {
-    if (off) return;
-    a.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
-    return () => cancelAnimation(a);
-  }, [off, a]);
-  const left = useAnimatedStyle(() => ({ opacity: 0.18 + 0.14 * a.value, transform: [{ rotate: `${-18 + 10 * a.value}deg` }] }));
-  const right = useAnimatedStyle(() => ({ opacity: 0.32 - 0.14 * a.value, transform: [{ rotate: `${18 - 10 * a.value}deg` }] }));
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Animated.View style={[styles.beam, styles.beamLeft, left]}>
-        <LinearGradient colors={['rgba(255,236,170,0.9)', 'rgba(255,236,170,0)']} style={StyleSheet.absoluteFill} />
-      </Animated.View>
-      <Animated.View style={[styles.beam, styles.beamRight, right]}>
-        <LinearGradient colors={['rgba(190,170,255,0.9)', 'rgba(190,170,255,0)']} style={StyleSheet.absoluteFill} />
-      </Animated.View>
-      {off ? null : SPARKS.map((p, i) => <Spark key={i} {...p} index={i} />)}
-    </View>
-  );
-}
-
-const SPARKS = [
-  { top: '12%', left: '30%', size: 14 },
-  { top: '22%', left: '66%', size: 10 },
-  { top: '48%', left: '24%', size: 9 },
-  { top: '8%', left: '52%', size: 11 },
-  { top: '38%', left: '74%', size: 13 },
-] as const;
-
-function Spark({ top, left, size, index }: { top: string; left: string; size: number; index: number }) {
-  const v = useSharedValue(0);
-  useEffect(() => {
-    v.value = withDelay(index * 520, withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(0, { duration: 900 }), withTiming(0, { duration: 1200 })), -1));
-    return () => cancelAnimation(v);
-  }, [v, index]);
-  const style = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ scale: 0.5 + v.value * 0.7 }, { rotate: `${v.value * 45}deg` }] }));
-  return (
-    <Animated.Text style={[styles.spark, { top: top as `${number}%`, left: left as `${number}%`, fontSize: size }, style]}>
-      ✦
-    </Animated.Text>
-  );
-}
+/** One rail tile with its drop, its label, and the gap under it. */
+const SLOT = 100;
 
 /** The sloth on the podium, with a game tip (a new one every few seconds, or on tap). */
 function StageSloth({ size }: { size: number }) {
@@ -131,7 +62,12 @@ function StageSloth({ size }: { size: number }) {
   }, [lines.length, reduced, touring]);
   const line = gx(lines[i % lines.length]!, gender);
   return (
-    <Pressable onPress={() => setI((x) => (x + 1) % lines.length)} accessibilityRole="button" accessibilityLabel={`${line}. ${h.tipA11y}`} style={styles.slothWrap}>
+    <Pressable
+      onPress={() => setI((x) => (x + 1) % lines.length)}
+      accessibilityRole="button"
+      accessibilityLabel={`${line}. ${h.tipA11y}`}
+      style={styles.slothWrap}
+    >
       <Sloth size={size} say={line} />
     </Pressable>
   );
@@ -144,7 +80,9 @@ function useRail(openCalendar: () => void, openMissions: () => void): BubbleDef[
   const { data: missions } = useMissions();
   const unread = useUnreadTotal();
   const missionsReady = missions
-    ? [...missions.missions, ...(missions.week?.missions ?? [])].filter((m) => !m.claimed && m.progress >= m.target).length
+    ? [...missions.missions, ...(missions.week?.missions ?? [])].filter(
+        (m) => !m.claimed && m.progress >= m.target,
+      ).length
     : 0;
   const calendar: BubbleDef = {
     key: 'calendar',
@@ -183,11 +121,35 @@ function useRail(openCalendar: () => void, openMissions: () => void): BubbleDef[
   };
   // the old one-tap daily gift is now the calendar
   const rest = bubbles.filter((b) => b.key !== 'login');
-  return [calendar, missionsB, ...rest, invite, friends];
+  return [calendar, missionsB, ...rest, invite, friends].map((b) => ({
+    ...b,
+    colors: TILE_COLORS[b.key] ?? b.colors,
+  }));
 }
 
+/** Tile colors from the approved home design. */
+const TILE_COLORS: Record<string, [string, string]> = {
+  calendar: ['#FF8A5C', '#E2401F'],
+  wheel: ['#4FD1FF', '#1C82D6'],
+  missions: ['#5BE08A', '#1E9E52'],
+  packs: ['#B07BFF', '#6A35E0'],
+  freepack: ['#5BE08A', '#14A3B8'],
+  welcome: ['#FFD45C', '#F29000'],
+  pass: ['#B07BFF', '#6A35E0'],
+  invite: ['#FFD45C', '#F29000'],
+  friends: ['#FF8AC8', '#D63C8A'],
+};
+
 /** The two side rails: as many bubbles as fit, prizes ready to collect first. */
-function Rails({ items, height, center }: { items: BubbleDef[]; height: number; center: ReactNode }) {
+function Rails({
+  items,
+  height,
+  center,
+}: {
+  items: BubbleDef[];
+  height: number;
+  center: ReactNode;
+}) {
   const perCol = Math.max(2, Math.floor(height / SLOT));
   // keep the original order, but when space runs out drop what has nothing waiting first
   const keep = new Set(
@@ -204,13 +166,13 @@ function Rails({ items, height, center }: { items: BubbleDef[]; height: number; 
     <View style={styles.rails}>
       <TourTarget id="bubbles" style={styles.col}>
         {start.map((b, i) => (
-          <Bubble key={b.key} b={b} index={i * 2} />
+          <Tile key={b.key} b={b} index={i * 2} />
         ))}
       </TourTarget>
       <View style={styles.center}>{center}</View>
       <View style={styles.col}>
         {end.map((b, i) => (
-          <Bubble key={b.key} b={b} index={i * 2 + 1} />
+          <Tile key={b.key} b={b} index={i * 2 + 1} />
         ))}
       </View>
     </View>
@@ -224,32 +186,40 @@ function EventRibbon() {
   if (!data?.active) return null;
   const w = worldBySlug(worlds, data.world);
   return (
-    <Pressable
-      onPress={() => router.push('/event')}
-      accessibilityRole="button"
-      accessibilityLabel={fmt(strings.teen.eventTitle, { world: w.name })}
-      style={({ pressed }) => [styles.ribbon, pressed && styles.pressed]}
-    >
-      <LinearGradient colors={['#FFB000', w.color, '#4B2A8A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-      <AppText variant="label" style={styles.bold} numberOfLines={1}>
-        {`✨ ${fmt(h.eventRibbon, { world: w.name, mult: data.coins_mult })}`}
-      </AppText>
-    </Pressable>
+    <View style={styles.ribbonRow}>
+      <Raised h={4} radius={10}>
+        <Pressable
+          onPress={() => router.push('/event')}
+          accessibilityRole="button"
+          accessibilityLabel={fmt(strings.teen.eventTitle, { world: w.name })}
+          style={({ pressed }) => [styles.ribbon, pressed && styles.pressed]}
+        >
+          <LinearGradient colors={['#3C8CFF', '#1F5BD6']} style={StyleSheet.absoluteFill} />
+          <AppText variant="label" style={styles.ribbonText} numberOfLines={1}>
+            {`✨ ${fmt(h.eventRibbon, { world: w.name, mult: data.coins_mult })}`}
+          </AppText>
+        </Pressable>
+      </Raised>
+    </View>
   );
 }
 
-/** The stage: background, lights, the sloth in the middle and the rails on both sides. */
-function Stage({ openCalendar, openMissions }: { openCalendar: () => void; openMissions: () => void }) {
-  const reduced = useReducedMotion();
+/** The stage: the sloth in the middle and the tile rails on both sides (the picture is the screen's backdrop). */
+function Stage({
+  openCalendar,
+  openMissions,
+}: {
+  openCalendar: () => void;
+  openMissions: () => void;
+}) {
   const items = useRail(openCalendar, openMissions);
   const [height, setHeight] = useState(0);
-  const slothSize = Math.max(90, Math.min(170, height * 0.42));
+  const slothSize = Math.max(90, Math.min(180, height * 0.45));
   return (
     <View style={styles.stage} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
-      <Image source={STAGE_IMAGE} style={styles.stageImg} resizeMode="cover" />
-      <LinearGradient colors={['rgba(13,8,40,0.55)', 'rgba(13,8,40,0)', 'rgba(13,8,40,0.65)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
-      <StageLights off={reduced} />
-      {height > 0 ? <Rails items={items} height={height - space.md} center={<StageSloth size={slothSize} />} /> : null}
+      {height > 0 ? (
+        <Rails items={items} height={height} center={<StageSloth size={slothSize} />} />
+      ) : null}
     </View>
   );
 }
@@ -304,28 +274,35 @@ function GenderPromptGate() {
 /** Home fits one screen: the stage with its rails, then the big play button and the ways in. */
 export default function HomeScreen() {
   const play = usePlaySession();
-  const reduced = useReducedMotion();
   const [calendar, setCalendar] = useState(false);
   const [missions, setMissions] = useState(false);
   const openCalendar = useCallback(() => setCalendar(true), []);
   const openMissions = useCallback(() => setMissions(true), []);
   return (
-    <Screen header={<TopBar />} scroll={false}>
+    <Screen header={<TopBar />} scroll={false} backdrop={<HomeBackdrop />}>
       <NewbieBanner />
       <EventRibbon />
       <Stage openCalendar={openCalendar} openMissions={openMissions} />
       <TourTarget id="play" style={styles.stretch}>
-        <Breathe off={reduced}>
-          <StickerButton label={h.playCta} icon="play" size="lg" tone="prize" fullWidth onPress={() => play('mix')} />
-        </Breathe>
+        <PlayButton title={h.playCta} subtitle={h.playSub} onPress={() => play('mix')} />
       </TourTarget>
       <View style={styles.row}>
         <TourTarget id="modes" style={styles.flex}>
-          <StickerButton label={h.allGames} icon="game-controller" tone="outline" size="sm" fullWidth onPress={() => router.push('/(tabs)/play')} />
+          <ModeButton
+            label={h.allGames}
+            colors={['#4FD1FF', '#1C82D6']}
+            shadow="#0B4A80"
+            icon={<BoltIcon />}
+            onPress={() => router.push('/(tabs)/play')}
+          />
         </TourTarget>
-        <View style={styles.flex}>
-          <StickerButton label={h.familyRoom} icon="people" tone="outline" size="sm" fullWidth onPress={() => router.push('/family')} />
-        </View>
+        <ModeButton
+          label={h.familyRoom}
+          colors={['#FF8AC8', '#D63C8A']}
+          shadow="#7A1B4C"
+          icon={<HouseIcon />}
+          onPress={() => router.push('/family')}
+        />
       </View>
       <MonthCalendarModal visible={calendar} onClose={() => setCalendar(false)} />
       <BottomSheet visible={missions} onClose={() => setMissions(false)} title={h.missionsTitle}>
@@ -343,38 +320,30 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   stretch: { alignSelf: 'stretch' },
   flex: { flex: 1 },
-  bold: { fontFamily: 'IBMPlexSansHebrew_700Bold' },
   pressed: { transform: [{ scale: 0.97 }] },
   row: { flexDirection: 'row', gap: space.sm },
+  ribbonRow: { alignItems: 'center' },
   ribbon: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
-    paddingHorizontal: space.md,
-    borderRadius: 999,
+    paddingHorizontal: 22,
+    borderRadius: 10,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,243,196,0.7)',
+    borderWidth: 2.5,
+    borderColor: INK,
   },
-  stage: {
-    flex: 1,
-    minHeight: 200,
-    borderRadius: 26,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'rgba(255,214,140,0.45)',
-    backgroundColor: '#1A0F4A',
+  ribbonText: {
+    fontFamily: 'IBMPlexSansHebrew_700Bold',
+    color: '#FFFFFF',
+    textShadowColor: '#12307A',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
-  stageImg: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-  beam: { position: 'absolute', top: -40, width: 110, height: '120%', borderBottomLeftRadius: 80, borderBottomRightRadius: 80 },
-  beamLeft: { left: '18%' },
-  beamRight: { right: '18%' },
-  spark: { position: 'absolute', color: '#FFF3C4' },
-  rails: { flex: 1, flexDirection: 'row', alignItems: 'stretch', paddingVertical: space.sm, paddingHorizontal: 2 },
-  col: { width: 76, alignItems: 'center', justifyContent: 'space-evenly' },
+  stage: { flex: 1, minHeight: 200 },
+  rails: { flex: 1, flexDirection: 'row', alignItems: 'stretch' },
+  col: { width: 74, alignItems: 'center', justifyContent: 'flex-start', gap: 14, paddingTop: 4 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   slothWrap: { alignSelf: 'stretch', alignItems: 'center' },
-  shineClip: { ...StyleSheet.absoluteFillObject, overflow: 'hidden', borderRadius: 999 },
-  shineBar: { position: 'absolute', top: -20, bottom: -20, left: '45%', width: 36, backgroundColor: 'rgba(255,255,255,0.35)' },
   sheetScroll: { maxHeight: 520 },
 });
