@@ -9,9 +9,9 @@ import { strings } from '@/lib/i18n';
 const PACKAGE = 'com.haaluf.trivia';
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 /** Ask at most this many times in total. */
-const MAX_SHOWS = 2;
+const MAX_SHOWS = 3;
 /** Ask after this many finished games, so new players aren't asked on their first one. */
-const MIN_GAMES = 3;
+const MIN_GAMES = 2;
 
 /**
  * The sloth asks for a Google Play rating after a good game.
